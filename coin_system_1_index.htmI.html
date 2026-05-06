@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Karma — 코인 관리 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0D0F14;
+  --surface:#151820;
+  --card:#1C2030;
+  --border:#252A3A;
+  --accent:#F0C040;
+  --accent2:#4FC3F7;
+  --green:#4CAF82;
+  --red:#E05C5C;
+  --text:#F0EEE8;
+  --muted:#7A8099;
+  --radius:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;}
+
+/* ── NAV ── */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;letter-spacing:-0.5px;color:var(--accent);}
+.logo em{color:var(--text);font-style:normal;}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{background:none;border:none;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:13px;padding:7px 16px;border-radius:8px;cursor:pointer;transition:all .15s;}
+.nav-tab.active,.nav-tab:hover{background:var(--card);color:var(--text);}
+.nav-tab.active{color:var(--accent);}
+.nav-user{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;}
+.nav-user strong{color:var(--accent);font-weight:500;}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:12px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.logout-btn:hover{border-color:var(--muted);}
+
+/* ── PAGES ── */
+.page{display:none;padding:28px;}
+.page.active{display:block;}
+
+/* ── AUTH ── */
+#auth-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:400px;}
+.auth-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:var(--accent);text-align:center;margin-bottom:6px;}
+.auth-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:32px;}
+.auth-tabs{display:flex;background:var(--card);border-radius:10px;padding:4px;margin-bottom:24px;}
+.auth-tab{flex:1;background:none;border:none;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:13px;padding:8px;border-radius:7px;cursor:pointer;transition:all .15s;}
+.auth-tab.active{background:var(--accent);color:#000;font-weight:500;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.field input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:11px 14px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;outline:none;transition:border .15s;}
+.field input:focus{border-color:var(--accent);}
+.auth-btn{width:100%;background:var(--accent);color:#000;border:none;border-radius:10px;padding:13px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;transition:opacity .15s;}
+.auth-btn:hover{opacity:.88;}
+.auth-err{color:var(--red);font-size:12px;text-align:center;margin-top:10px;min-height:18px;}
+
+/* ── CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;}
+.stat-value{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;}
+.stat-value.gold{color:var(--accent);}
+.stat-value.blue{color:var(--accent2);}
+.stat-value.green{color:var(--green);}
+
+/* ── SECTION TITLE ── */
+.section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.section-title span{font-family:'Noto Sans KR',sans-serif;font-size:12px;color:var(--muted);font-weight:400;}
+
+/* ── LEADERBOARD ── */
+.leaderboard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.lb-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border);transition:background .15s;}
+.lb-row:last-child{border-bottom:none;}
+.lb-row:hover{background:rgba(255,255,255,.03);}
+.lb-rank{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--muted);width:24px;text-align:center;}
+.lb-rank.top1{color:var(--accent);}
+.lb-rank.top2{color:#C0C0C0;}
+.lb-rank.top3{color:#CD7F32;}
+.lb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;font-family:'Syne',sans-serif;}
+.lb-name{flex:1;font-size:14px;}
+.lb-name small{display:block;font-size:11px;color:var(--muted);}
+.lb-coins{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--accent);}
+.lb-coins small{font-size:11px;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-weight:400;}
+
+/* ── HISTORY ── */
+.history-list{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.tx-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border);}
+.tx-row:last-child{border-bottom:none;}
+.tx-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.tx-icon.send{background:rgba(224,92,92,.15);}
+.tx-icon.recv{background:rgba(76,175,130,.15);}
+.tx-meta{flex:1;}
+.tx-meta strong{font-size:13px;display:block;}
+.tx-meta small{font-size:11px;color:var(--muted);}
+.tx-amount{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.tx-amount.send{color:var(--red);}
+.tx-amount.recv{color:var(--green);}
+
+/* ── SEND FORM ── */
+.send-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.send-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+.send-card h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:20px;}
+.form-field{margin-bottom:14px;}
+.form-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;}
+.form-field select,.form-field input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px 14px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;outline:none;transition:border .15s;}
+.form-field select:focus,.form-field input:focus{border-color:var(--accent);}
+.form-field select option{background:var(--bg);}
+.send-btn{width:100%;background:var(--accent);color:#000;border:none;border-radius:10px;padding:13px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s;margin-top:4px;}
+.send-btn:hover{opacity:.88;}
+.send-err{color:var(--red);font-size:12px;margin-top:8px;min-height:18px;}
+.my-balance{background:linear-gradient(135deg,#1C2A10,#1A2820);border:1px solid #2A3A20;border-radius:var(--radius);padding:20px;margin-bottom:20px;}
+.my-balance .bal-label{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.my-balance .bal-val{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--accent);}
+.my-balance .bal-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#fff;border-radius:24px;padding:11px 22px;font-size:13px;z-index:999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;}
+.toast.err{background:var(--red);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+
+/* ── PAGE HEADER ── */
+.page-header{margin-bottom:24px;}
+.page-header h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px;}
+.page-header p{font-size:13px;color:var(--muted);}
+
+/* ── ADMIN ── */
+.admin-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.5px;vertical-align:middle;margin-left:6px;}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.admin-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;}
+.admin-card h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.admin-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.admin-row:last-child{border-bottom:none;}
+.admin-row .lb-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;font-family:'Syne',sans-serif;}
+.admin-row .info{flex:1;}
+.admin-row .info strong{font-size:13px;display:block;}
+.admin-row .info small{font-size:11px;color:var(--muted);}
+.admin-row .cur-coin{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--accent);min-width:60px;text-align:right;}
+.adj-input{width:80px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:var(--text);font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;text-align:center;}
+.adj-input:focus{border-color:var(--accent);}
+.adj-btn{padding:6px 12px;border:none;border-radius:7px;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;font-weight:500;transition:opacity .15s;}
+.adj-btn:hover{opacity:.8;}
+.adj-btn.plus{background:var(--green);color:#fff;}
+.adj-btn.minus{background:var(--red);color:#fff;}
+.adj-btn.set{background:var(--accent);color:#000;}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.del-btn{padding:5px 10px;border:1px solid var(--border);border-radius:7px;font-size:11px;background:none;color:var(--muted);cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.del-btn:hover{border-color:var(--red);color:var(--red);}
+</style>
+</head>
+<body>
+
+<!-- ── 로그인/회원가입 ── -->
+<div id="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">🌀 Karma</div>
+    <div class="auth-sub"><span style="color:var(--accent);font-weight:600;">業</span> : 몸과 입과 뜻으로 짓는 선악의 소행</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">로그인</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">회원가입</button>
+    </div>
+    <div id="login-form">
+      <div class="field"><label>아이디</label><input id="li-id" placeholder="아이디 입력"/></div>
+      <div class="field"><label>비밀번호</label><input id="li-pw" type="password" placeholder="비밀번호 입력"/></div>
+      <button class="auth-btn" onclick="doLogin()">로그인</button>
+    </div>
+    <div id="reg-form" style="display:none">
+      <div class="field"><label>아이디</label><input id="rg-id" placeholder="영문/숫자 4자 이상"/></div>
+      <div class="field"><label>닉네임</label><input id="rg-nick" placeholder="표시될 이름"/></div>
+      <div class="field"><label>비밀번호</label><input id="rg-pw" type="password" placeholder="6자 이상"/></div>
+      <button class="auth-btn" onclick="doRegister()">가입하기</button>
+    </div>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<!-- ── 메인 앱 ── -->
+<div id="app" style="display:none">
+  <nav>
+    <div class="logo">🌀 Karma</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('dashboard')">대시보드</button>
+      <button class="nav-tab" onclick="showPage('exchange')">거래소</button>
+      <button class="nav-tab" onclick="showPage('history')">거래내역</button>
+      <button class="nav-tab" id="admin-tab" style="display:none;color:var(--red);" onclick="showPage('admin')">⚙ 관리자</button>
+    </div>
+    <div class="nav-user">
+      <span>안녕하세요, <strong id="nav-nick"></strong></span>
+      <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+    </div>
+  </nav>
+
+  <!-- 대시보드 -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h1>대시보드</h1>
+      <p>전체 코인 현황을 확인하세요</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">내 코인</div><div class="stat-value gold" id="my-coin">0</div></div>
+      <div class="stat-card"><div class="stat-label">전체 회원</div><div class="stat-value blue" id="total-users">0</div></div>
+      <div class="stat-card"><div class="stat-label">내 거래 횟수</div><div class="stat-value green" id="my-tx-count">0</div></div>
+    </div>
+    <div class="section-title">🏆 코인 리더보드 <span>전체 랭킹</span></div>
+    <div class="leaderboard" id="leaderboard"></div>
+  </div>
+
+  <!-- 거래소 -->
+  <div class="page" id="page-exchange">
+    <div class="page-header">
+      <h1>거래소</h1>
+      <p>다른 사람에게 코인을 보내보세요</p>
+    </div>
+    <div class="send-wrap">
+      <div>
+        <div class="my-balance">
+          <div class="bal-label">내 보유 코인</div>
+          <div class="bal-val" id="ex-my-coin">0</div>
+          <div class="bal-sub">🌀 Karma</div>
+        </div>
+        <div class="send-card">
+          <h3>코인 보내기</h3>
+          <div class="form-field"><label>받는 사람</label>
+            <select id="send-to"><option value="">-- 선택하세요 --</option></select>
+          </div>
+          <div class="form-field"><label>코인 수량</label>
+            <input id="send-amount" type="number" min="1" placeholder="보낼 수량"/>
+          </div>
+          <div class="form-field"><label>메모 (선택)</label>
+            <input id="send-memo" placeholder="메모를 입력하세요"/>
+          </div>
+          <button class="send-btn" onclick="doSend()">🪙 코인 보내기</button>
+          <div class="send-err" id="send-err"></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">👥 멤버 목록</div>
+        <div class="leaderboard" id="member-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 거래내역 -->
+  <div class="page" id="page-history">
+    <div class="page-header">
+      <h1>거래내역</h1>
+      <p>모든 거래 기록을 확인하세요</p>
+    </div>
+    <div class="section-title">📋 전체 거래내역 <span id="tx-count-label"></span></div>
+    <div class="history-list" id="history-list"></div>
+  </div>
+
+  <!-- 관리자 패널 -->
+  <div class="page" id="page-admin">
+    <div class="page-header">
+      <h1>관리자 패널 <span class="admin-badge">ADMIN</span></h1>
+      <p>모든 회원의 코인을 직접 조정할 수 있습니다</p>
+    </div>
+    <div class="admin-stat-grid">
+      <div class="stat-card"><div class="stat-label">전체 회원</div><div class="stat-value blue" id="adm-total-users">0</div></div>
+      <div class="stat-card"><div class="stat-label">총 유통 코인</div><div class="stat-value gold" id="adm-total-coins">0</div></div>
+      <div class="stat-card"><div class="stat-label">전체 거래</div><div class="stat-value green" id="adm-total-txs">0</div></div>
+      <div class="stat-card"><div class="stat-label">평균 보유</div><div class="stat-value" id="adm-avg-coins" style="color:var(--muted)">0</div></div>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h3>🪙 코인 조정</h3>
+        <div id="admin-user-list"></div>
+      </div>
+      <div class="admin-card">
+        <h3>⚡ 일괄 지급</h3>
+        <div class="form-field" style="margin-bottom:14px">
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">지급 수량</label>
+          <input id="bulk-amount" type="number" min="1" placeholder="모든 회원에게 지급할 코인" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px 14px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;outline:none;"/>
+        </div>
+        <div class="form-field" style="margin-bottom:14px">
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">메모</label>
+          <input id="bulk-memo" placeholder="예: 이벤트 보너스" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px 14px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:14px;outline:none;"/>
+        </div>
+        <button class="send-btn" onclick="doBulkGrant()" style="margin-bottom:0">🎁 전체 회원에게 지급</button>
+        <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
+          <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:14px;">🗑 거래내역 초기화</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">전체 거래내역을 삭제합니다. 코인 잔액은 유지됩니다.</p>
+          <button onclick="clearAllTxs()" style="width:100%;background:none;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:11px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;">거래내역 전체 삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 데이터 (localStorage로 브라우저에 영구 저장) ──
+const DB = {
+  getUsers(){ try{ return JSON.parse(localStorage.getItem('cv_users')||'[]'); }catch(e){return[];} },
+  setUsers(u){ localStorage.setItem('cv_users', JSON.stringify(u)); },
+  getTxs(){ try{ return JSON.parse(localStorage.getItem('cv_txs')||'[]'); }catch(e){return[];} },
+  setTxs(t){ localStorage.setItem('cv_txs', JSON.stringify(t)); },
+  getSession(){ return localStorage.getItem('cv_session')||null; },
+  setSession(id){ localStorage.setItem('cv_session', id); },
+  clearSession(){ localStorage.removeItem('cv_session'); },
+};
+
+// 시드 데이터 (처음 실행 시 샘플 유저 생성)
+function initSeedData(){
+  if(DB.getUsers().length > 0) return;
+  const seeds = [
+    {id:'admin', nick:'관리자', pw:'admin123', coins:500},
+    {id:'alice', nick:'앨리스', pw:'alice123', coins:320},
+    {id:'bob',   nick:'밥',    pw:'bob123',   coins:180},
+  ];
+  DB.setUsers(seeds);
+  DB.setTxs([
+    {id:Date.now()-3000, from:'admin', to:'alice', amount:100, memo:'환영 코인', time: Date.now()-3000},
+    {id:Date.now()-2000, from:'admin', to:'bob',   amount:80,  memo:'첫 지급',  time: Date.now()-2000},
+    {id:Date.now()-1000, from:'alice', to:'bob',   amount:20,  memo:'고마워!',  time: Date.now()-1000},
+  ]);
+}
+
+// ── 상태 ──
+let currentUser = null;
+
+// ── 색상 ──
+const AVATARCOLORS = ['#2A4080','#2A6040','#602A2A','#402A60','#604020','#20504A'];
+function avatarColor(id){ let h=0; for(let c of id) h=(h+c.charCodeAt(0))%AVATARCOLORS.length; return AVATARCOLORS[h]; }
+function initial(nick){ return nick.charAt(0).toUpperCase(); }
+function timeStr(ts){
+  const d = new Date(ts);
+  return `${d.getMonth()+1}/${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+}
+
+// ── 인증 ──
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((b,i)=>b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('login-form').style.display = tab==='login'?'':'none';
+  document.getElementById('reg-form').style.display   = tab==='register'?'':'none';
+  document.getElementById('auth-err').textContent = '';
+}
+function setAuthErr(msg){ document.getElementById('auth-err').textContent = msg; }
+
+function doLogin(){
+  const id = document.getElementById('li-id').value.trim();
+  const pw = document.getElementById('li-pw').value;
+  const users = DB.getUsers();
+  const u = users.find(u=>u.id===id && u.pw===pw);
+  if(!u) return setAuthErr('아이디 또는 비밀번호가 틀렸어요.');
+  DB.setSession(u.id);
+  enterApp(u);
+}
+function doRegister(){
+  const id   = document.getElementById('rg-id').value.trim();
+  const nick = document.getElementById('rg-nick').value.trim();
+  const pw   = document.getElementById('rg-pw').value;
+  if(id.length < 4)   return setAuthErr('아이디는 4자 이상이어야 해요.');
+  if(nick.length < 1) return setAuthErr('닉네임을 입력해주세요.');
+  if(pw.length < 6)   return setAuthErr('비밀번호는 6자 이상이어야 해요.');
+  const users = DB.getUsers();
+  if(users.find(u=>u.id===id)) return setAuthErr('이미 사용 중인 아이디예요.');
+  const newUser = {id, nick, pw, coins: 100}; // 신규 가입 시 100코인 지급
+  users.push(newUser);
+  DB.setUsers(users);
+  DB.setSession(id);
+  showToast('🎉 가입 완료! 100코인이 지급됐어요.');
+  enterApp(newUser);
+}
+function doLogout(){
+  DB.clearSession();
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-page').style.display = 'flex';
+}
+function enterApp(u){
+  currentUser = u;
+  document.getElementById('auth-page').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('nav-nick').textContent = u.nick;
+  document.getElementById('admin-tab').style.display = u.id==='admin' ? '' : 'none';
+  showPage('dashboard');
+}
+
+// ── 페이지 전환 ──
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const pages = ['dashboard','exchange','history','admin'];
+  document.querySelectorAll('.nav-tab').forEach((b,i)=>{
+    b.classList.toggle('active', pages[i]===name);
+  });
+  if(name==='dashboard') renderDashboard();
+  if(name==='exchange')  renderExchange();
+  if(name==='history')   renderHistory();
+  if(name==='admin')     renderAdmin();
+}
+
+// ── 현재 유저 새로고침 ──
+function refreshUser(){
+  const users = DB.getUsers();
+  currentUser = users.find(u=>u.id===currentUser.id);
+}
+
+// ── 대시보드 ──
+function renderDashboard(){
+  refreshUser();
+  const users = DB.getUsers().sort((a,b)=>b.coins-a.coins);
+  const txs   = DB.getTxs();
+  const myTxs = txs.filter(t=>t.from===currentUser.id||t.to===currentUser.id);
+
+  document.getElementById('my-coin').textContent    = currentUser.coins.toLocaleString();
+  document.getElementById('total-users').textContent = users.length;
+  document.getElementById('my-tx-count').textContent = myTxs.length;
+
+  const lb = document.getElementById('leaderboard');
+  if(!users.length){ lb.innerHTML='<div class="empty">회원이 없어요</div>'; return; }
+  lb.innerHTML = users.map((u,i)=>{
+    const rankClass = i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const isMe = u.id===currentUser.id;
+    return `<div class="lb-row">
+      <div class="lb-rank ${rankClass}">${i+1}</div>
+      <div class="lb-avatar" style="background:${avatarColor(u.id)}">${initial(u.nick)}</div>
+      <div class="lb-name">${u.nick}${isMe?' <span style="color:var(--accent);font-size:11px">(나)</span>':''}<small>@${u.id}</small></div>
+      <div class="lb-coins">${u.coins.toLocaleString()} <small>코인</small></div>
+    </div>`;
+  }).join('');
+}
+
+// ── 거래소 ──
+function renderExchange(){
+  refreshUser();
+  document.getElementById('ex-my-coin').textContent = currentUser.coins.toLocaleString();
+
+  const users = DB.getUsers().filter(u=>u.id!==currentUser.id).sort((a,b)=>b.coins-a.coins);
+  const sel = document.getElementById('send-to');
+  sel.innerHTML = '<option value="">-- 선택하세요 --</option>' +
+    users.map(u=>`<option value="${u.id}">${u.nick} (@${u.id}) · ${u.coins.toLocaleString()}코인</option>`).join('');
+
+  const ml = document.getElementById('member-list');
+  if(!users.length){ ml.innerHTML='<div class="empty">다른 회원이 없어요</div>'; return; }
+  ml.innerHTML = users.map((u,i)=>`
+    <div class="lb-row">
+      <div class="lb-avatar" style="background:${avatarColor(u.id)}">${initial(u.nick)}</div>
+      <div class="lb-name">${u.nick}<small>@${u.id}</small></div>
+      <div class="lb-coins">${u.coins.toLocaleString()} <small>코인</small></div>
+    </div>`).join('');
+}
+
+// ── 코인 보내기 ──
+function doSend(){
+  refreshUser();
+  const toId   = document.getElementById('send-to').value;
+  const amount = parseInt(document.getElementById('send-amount').value)||0;
+  const memo   = document.getElementById('send-memo').value.trim();
+  const errEl  = document.getElementById('send-err');
+  errEl.textContent = '';
+
+  if(!toId)       return errEl.textContent='받는 사람을 선택하세요.';
+  if(amount < 1)  return errEl.textContent='1코인 이상 입력하세요.';
+  if(amount > currentUser.coins) return errEl.textContent=`코인이 부족해요. (보유: ${currentUser.coins})`;
+
+  const users = DB.getUsers();
+  const sender = users.find(u=>u.id===currentUser.id);
+  const recvr  = users.find(u=>u.id===toId);
+  if(!recvr) return errEl.textContent='받는 사람을 찾을 수 없어요.';
+
+  sender.coins -= amount;
+  recvr.coins  += amount;
+  DB.setUsers(users);
+
+  const txs = DB.getTxs();
+  txs.unshift({id:Date.now(), from:currentUser.id, fromNick:sender.nick, to:toId, toNick:recvr.nick, amount, memo:memo||'(메모 없음)', time:Date.now()});
+  DB.setTxs(txs);
+
+  document.getElementById('send-amount').value = '';
+  document.getElementById('send-memo').value   = '';
+  document.getElementById('send-to').value     = '';
+
+  showToast(`🪙 ${recvr.nick}에게 ${amount.toLocaleString()}코인을 보냈어요!`);
+  renderExchange();
+}
+
+// ── 거래내역 ──
+function renderHistory(){
+  const txs = DB.getTxs();
+  document.getElementById('tx-count-label').textContent = `총 ${txs.length}건`;
+  const hl = document.getElementById('history-list');
+  if(!txs.length){ hl.innerHTML='<div class="empty">거래 내역이 없어요</div>'; return; }
+  hl.innerHTML = txs.map(t=>{
+    const isMe = t.from===currentUser.id||t.to===currentUser.id;
+    const isSend = t.from===currentUser.id;
+    return `<div class="tx-row">
+      <div class="tx-icon ${isSend?'send':'recv'}">${isSend?'↑':'↓'}</div>
+      <div class="tx-meta">
+        <strong>${t.fromNick||t.from} → ${t.toNick||t.to}</strong>
+        <small>${t.memo} · ${timeStr(t.time)}</small>
+      </div>
+      <div class="tx-amount ${isSend&&isMe?'send':'recv'}">
+        ${isSend&&isMe?'-':'+'} ${t.amount.toLocaleString()} 🪙
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── 관리자 패널 ──
+function renderAdmin(){
+  if(currentUser.id !== 'admin') return;
+  const users = DB.getUsers().sort((a,b)=>b.coins-a.coins);
+  const txs   = DB.getTxs();
+  const totalCoins = users.reduce((s,u)=>s+u.coins,0);
+  const avg = users.length ? Math.round(totalCoins/users.length) : 0;
+
+  document.getElementById('adm-total-users').textContent = users.length;
+  document.getElementById('adm-total-coins').textContent = totalCoins.toLocaleString();
+  document.getElementById('adm-total-txs').textContent   = txs.length;
+  document.getElementById('adm-avg-coins').textContent   = avg.toLocaleString();
+
+  document.getElementById('admin-user-list').innerHTML = users.map(u=>`
+    <div class="admin-row">
+      <div class="lb-avatar" style="background:${avatarColor(u.id)}">${initial(u.nick)}</div>
+      <div class="info">
+        <strong>${u.nick} ${u.id==='admin'?'<span class="admin-badge">ADMIN</span>':''}</strong>
+        <small>@${u.id}</small>
+      </div>
+      <div class="cur-coin" id="coin-display-${u.id}">${u.coins.toLocaleString()}</div>
+      <input class="adj-input" id="adj-${u.id}" type="number" placeholder="수량" min="0"/>
+      <button class="adj-btn plus"  onclick="doAdjust('${u.id}','add')">+지급</button>
+      <button class="adj-btn minus" onclick="doAdjust('${u.id}','sub')">-차감</button>
+      <button class="adj-btn set"   onclick="doAdjust('${u.id}','set')">설정</button>
+    </div>
+  `).join('');
+}
+
+function doAdjust(uid, mode){
+  const input = document.getElementById('adj-'+uid);
+  const val   = parseInt(input.value);
+  if(isNaN(val)||val<0) return showToast('올바른 숫자를 입력하세요.', true);
+
+  const users = DB.getUsers();
+  const u = users.find(u=>u.id===uid);
+  const before = u.coins;
+
+  if(mode==='add') u.coins += val;
+  else if(mode==='sub'){ if(val>u.coins) return showToast('코인이 부족해요.', true); u.coins -= val; }
+  else if(mode==='set'){ u.coins = val; }
+  DB.setUsers(users);
+
+  // 거래내역 기록
+  const txs = DB.getTxs();
+  const modeLabel = mode==='add'?'관리자 지급':mode==='sub'?'관리자 차감':'관리자 설정';
+  txs.unshift({id:Date.now(), from:'admin', fromNick:'관리자', to:uid, toNick:u.nick, amount: Math.abs(u.coins-before), memo:`[${modeLabel}] ${before}→${u.coins}`, time:Date.now(), isAdmin:true});
+  DB.setTxs(txs);
+
+  input.value = '';
+  document.getElementById('coin-display-'+uid).textContent = u.coins.toLocaleString();
+  showToast(`✅ ${u.nick}의 코인: ${before.toLocaleString()} → ${u.coins.toLocaleString()}`);
+  refreshUser();
+}
+
+function doBulkGrant(){
+  const amount = parseInt(document.getElementById('bulk-amount').value)||0;
+  const memo   = document.getElementById('bulk-memo').value.trim() || '일괄 지급';
+  if(amount < 1) return showToast('1코인 이상 입력하세요.', true);
+
+  const users = DB.getUsers();
+  const txs   = DB.getTxs();
+  users.forEach(u=>{
+    if(u.id==='admin') return;
+    u.coins += amount;
+    txs.unshift({id:Date.now()+Math.random(), from:'admin', fromNick:'관리자', to:u.id, toNick:u.nick, amount, memo:`[일괄지급] ${memo}`, time:Date.now(), isAdmin:true});
+  });
+  DB.setUsers(users);
+  DB.setTxs(txs);
+
+  document.getElementById('bulk-amount').value = '';
+  document.getElementById('bulk-memo').value   = '';
+  showToast(`🎁 전체 회원에게 ${amount.toLocaleString()}코인씩 지급했어요!`);
+  renderAdmin();
+}
+
+function clearAllTxs(){
+  if(!confirm('거래내역을 전부 삭제할까요? 코인 잔액은 유지됩니다.')) return;
+  DB.setTxs([]);
+  showToast('🗑 거래내역이 초기화됐어요.');
+  renderAdmin();
+}
+
+// ── 토스트 ──
+let toastT;
+function showToast(msg, err=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast'+(err?' err':'');
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ── 초기화 ──
+initSeedData();
+const sid = DB.getSession();
+if(sid){
+  const u = DB.getUsers().find(u=>u.id===sid);
+  if(u){ enterApp(u); }
+}
+</script>
+</body>
+</html>
